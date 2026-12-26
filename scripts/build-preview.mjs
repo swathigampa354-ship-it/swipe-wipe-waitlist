@@ -127,6 +127,13 @@ cpSync(join(source,'assets'),join(output,'assets'),{recursive:true});
 writeFileSync(join(output,'.nojekyll'),'');
 writeFileSync(join(output,'privacy.html'),legal('Privacy notice','<p>This preview does not request, upload, or delete photos or videos, and it does not submit waitlist or sign-in information. It contains sample imagery and may keep a local theme preference in your browser. A released app and a live waitlist will need their own verified privacy documentation and contact details.</p>'));
 writeFileSync(join(output,'terms.html'),legal('Terms of use','<p>The product screenshots and gestures are a concept demonstration. Product features, availability, platform support and launch timing are planned and may change. No signup, payment, referral reward or access entitlement is offered through this preview.</p>'));
+// Version changed frontend resources to prevent browsers mixing an older
+// cached theme with the new HTML after a Pages deployment.
+for(const name of ['index.html','privacy.html','terms.html']){
+ const path=join(output,name);
+ const content=readFileSync(path,'utf8').replace(/((?:href|src)="\.\/(?:styles\.css|preview\.css|app\.js|assets\/favicon\.svg))"/g,'$1?v=editorial-20261226"');
+ writeFileSync(path,content);
+}
 const check=spawnSync(process.execPath,['--check',join(output,'app.js')],{encoding:'utf8'});
 if(check.status!==0)throw Error('Preview script verification failed: '+check.stderr);
 console.log('Generated static preview/ (customer files only, no API or live signup).');
