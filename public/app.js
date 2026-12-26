@@ -49,7 +49,7 @@ function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   themeButton.setAttribute("aria-pressed",String(theme === "dark"));
   themeButton.setAttribute("aria-label",theme === "dark"?"Switch to light mode":"Switch to dark mode");
-  document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#101c19" : "#f8f6f1";
+  document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#101310" : "#f4f4ef";
 }
 let initialTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 try { initialTheme = localStorage.getItem("swipe-theme") || initialTheme; } catch {}
@@ -63,7 +63,7 @@ byId("year").textContent=String(new Date().getFullYear());
 if(ref) byId("referral-note").hidden=false;
 for(const a of document.querySelectorAll("[data-cta]")) a.addEventListener("click",()=>{
   track("cta_click",a.dataset.cta);
-  if(a.hash==="#join") setTimeout(()=>byId("email").focus({preventScroll:true}), reducedMotion.matches?0:450);
+  if(a.hash==="#join"&&!byId("email").disabled) setTimeout(()=>byId("email").focus({preventScroll:true}), reducedMotion.matches?0:450);
 });
 byId("signup-form").addEventListener("focusin",()=>track("form_start","waitlist"),{once:true});
 byId("device").addEventListener("change",()=>track("device_selected",byId("device").value));
@@ -207,17 +207,62 @@ function renderPhoto() {
   swapPhoto(image,example.photo,example.image);
   byId("demo-photo-label").textContent=example.title;byId("demo-photo-date").textContent=example.desc;byId("demo-counter").textContent=(demoIndex+1)+" / "+examples.length+" photos";byId("demo-progress").style.width=(demoIndex+1)/examples.length*100+"%";
 }
+function feedback(keep,show=true) {
+  const stamp=byId("demo-feedback");
+  stamp.textContent=keep?"KEEP":"REVIEW";
+  stamp.classList.remove("remove-stamp","show");
+  if(!keep)stamp.classList.add("remove-stamp");
+  if(show)stamp.classList.add("show");
+}
+function clearDrag(){
+  const card=byId("demo-photo");
+  card.classList.remove("dragging");
+  card.style.setProperty("--drag-x","0px");card.style.setProperty("--drag-y","0px");card.style.setProperty("--drag-rotate","0deg");
+}
 function swipe(keep) {
   if(demoMoving)return;demoMoving=true;
-  const card=byId("demo-photo");card.classList.add(keep?"swipe-right":"swipe-left");
-  byId("demo-announcement").textContent=keep?"Kept sample photo.":"Queued sample photo for removal. No actual photo was changed.";
-  setTimeout(()=>{demoIndex=(demoIndex+1)%examples.length;renderPhoto();card.classList.remove("swipe-right","swipe-left");demoMoving=false;},reducedMotion.matches?0:340);
+  const card=byId("demo-photo");
+  clearDrag();feedback(keep);
+  if(!reducedMotion.matches)card.classList.add(keep?"swipe-right":"swipe-left");
+  const statement=keep?"Kept sample photo.":"Queued sample photo for review. No actual photo was changed.";
+  byId("demo-announcement").textContent=statement;
+  byId("demo-status").textContent=keep?"Kept · sample decision":"Queued · review before deletion";
+  setTimeout(()=>{
+    card.classList.add("no-animate");
+    demoIndex=(demoIndex+1)%examples.length;renderPhoto();
+    card.classList.remove("swipe-right","swipe-left");byId("demo-feedback").classList.remove("show");demoMoving=false;
+    if(!reducedMotion.matches&&typeof requestAnimationFrame==="function")requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.remove("no-animate")));
+    else card.classList.remove("no-animate");
+  },reducedMotion.matches?0:300);
 }
 byId("demo-keep").addEventListener("click",()=>swipe(true));byId("demo-remove").addEventListener("click",()=>swipe(false));
 let swipeStart=null;
-byId("demo-deck").addEventListener("pointerdown",e=>{swipeStart={x:e.clientX,y:e.clientY};});
-byId("demo-deck").addEventListener("pointerup",e=>{if(swipeStart){const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.2)swipe(dx>0);swipeStart=null;}});
-byId("demo-deck").addEventListener("pointercancel",()=>swipeStart=null);
+const deck=byId("demo-deck");
+deck.addEventListener("pointerdown",e=>{
+ if(demoMoving||e.button>0||e.isPrimary===false)return;
+ swipeStart={x:e.clientX,y:e.clientY,id:e.pointerId,t:Date.now()};
+ try{deck.setPointerCapture(e.pointerId)}catch{}
+});
+deck.addEventListener("pointermove",e=>{
+ if(!swipeStart||swipeStart.id!==e.pointerId||demoMoving)return;
+ const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;
+ if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+ // Vertical page scrolling is never captured as a cleanup decision.
+ if(Math.abs(dx)<Math.abs(dy)*1.15){clearDrag();byId("demo-feedback").classList.remove("show");return;}
+ if(!reducedMotion.matches){const card=byId("demo-photo");card.classList.add("dragging");card.style.setProperty("--drag-x",Math.max(-140,Math.min(140,dx))+"px");card.style.setProperty("--drag-y",Math.max(-14,Math.min(14,dy*.12))+"px");card.style.setProperty("--drag-rotate",Math.max(-15,Math.min(15,dx*.10))+"deg");}
+ feedback(dx>0,Math.abs(dx)>28);
+});
+deck.addEventListener("pointerup",e=>{
+ if(!swipeStart||swipeStart.id!==e.pointerId)return;
+ const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y,elapsed=Math.max(1,Date.now()-swipeStart.t);
+ swipeStart=null;try{deck.releasePointerCapture(e.pointerId)}catch{}
+ if(Math.abs(dx)>Math.abs(dy)*1.2&&(Math.abs(dx)>55||(Math.abs(dx)>28&&Math.abs(dx)/elapsed>.65)))swipe(dx>0);
+ else{clearDrag();byId("demo-feedback").classList.remove("show");}
+});
+const cancelSwipe=()=>{swipeStart=null;clearDrag();byId("demo-feedback").classList.remove("show");};
+deck.addEventListener("pointercancel",cancelSwipe);
+deck.addEventListener("lostpointercapture",()=>{if(swipeStart)cancelSwipe()});
+deck.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();swipe(e.key==="ArrowRight")}});
 renderPhoto();
 const galleryPhotos=[
   [".float-one img","photo-6.webp",""],

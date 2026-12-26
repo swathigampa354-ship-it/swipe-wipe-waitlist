@@ -15,7 +15,7 @@ test('Customer UI: signup, private referral, theme, demo, access, logout, duplic
  const base='http://127.0.0.1:'+port;
  const server=spawn(process.execPath,['server.mjs'],{env:{...process.env,HOST:'127.0.0.1',PORT:String(port),PUBLIC_URL:base,DB_PATH:join(tmp,'db.sqlite'),ADMIN_PASSWORD:'fixture-ui-password-12345678',APP_SECRET:'fixture-ui-secret-012345678901234567890123456',PRODUCTION:'0',DOUBLE_OPT_IN:'0'},stdio:['ignore','pipe','pipe']});
  t.after(async()=>{if(server.exitCode===null){server.kill();await new Promise(r=>server.once('exit',r));}rmSync(tmp,{recursive:true,force:true})});
- await new Promise((resolve,reject)=>{server.stdout.on('data',x=>{if(x.toString().includes('listening'))resolve()});server.once('exit',c=>reject(Error('Server exited: '+c)));setTimeout(()=>reject(Error('startup timeout')),5000).unref()});
+ await new Promise((resolve,reject)=>{let diagnostic='';server.stderr.on('data',x=>diagnostic+=x);server.stdout.on('data',x=>{if(x.toString().includes('listening'))resolve()});server.once('exit',c=>reject(Error('Server exited: '+c+' '+diagnostic)));setTimeout(()=>reject(Error('startup timeout')),5000).unref()});
  const ids=new Map(), changes=[];
  class Elem {
   constructor(tag='div'){this.tagName=tag;this.children=[];this.handlers=new Map();this.style={setProperty:(k,v)=>this.style[k]=v};this.dataset={};this.attrs={};this.value='';this.textContent='';this.hidden=false;this.disabled=false;this.checked=false;this.className='';this.offsetHeight=500;this.classList={add:n=>{this.className+=' '+n},remove:n=>{this.className=this.className.split(' ').filter(x=>x!==n).join(' ')}};}
@@ -27,7 +27,7 @@ test('Customer UI: signup, private referral, theme, demo, access, logout, duplic
   reportValidity(){return true}
   querySelector(){return this.children[0]}
   reset(){$('email').value='';$('name').value='';$('device').value='';$('consent').checked=false}
-  async trigger(name){if(this.handlers.has(name))await this.handlers.get(name)({preventDefault(){},currentTarget:this,target:this})}
+  async trigger(name,props={}){if(this.handlers.has(name))await this.handlers.get(name)({preventDefault(){},currentTarget:this,target:this,...props})}
  }
  const html=readFileSync('public/index.html','utf8');for(const m of html.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"/g)){assert(!ids.has(m[2]));ids.set(m[2],new Elem(m[1]));}
  const $=id=>{assert(ids.has(id),id+' missing');return ids.get(id)};
@@ -50,6 +50,27 @@ test('Customer UI: signup, private referral, theme, demo, access, logout, duplic
  assert.equal($('public-milestones').children.length,4);
  const oldTheme=root.dataset.theme;await $('theme-toggle').trigger('click');assert.notEqual(root.dataset.theme,oldTheme);
  const photo=$('demo-photo-label').textContent;await $('demo-keep').trigger('click');await wait(()=>$('demo-photo-label').textContent!==photo);assert.match($('demo-announcement').textContent,/Kept sample/);
+ // A short drag and vertical scroll cancel; a deliberate horizontal swipe and
+ // keyboard arrow commit exactly one new photo. Reduced-motion swaps still work.
+ const deck=$('demo-deck');let beforePhoto=$('demo-photo-label').textContent;
+ await deck.trigger('pointerdown',{clientX:100,clientY:100,pointerId:1,button:0,isPrimary:true});
+ await deck.trigger('pointermove',{clientX:109,clientY:101,pointerId:1});
+ await deck.trigger('pointerup',{clientX:109,clientY:101,pointerId:1});
+ assert.equal($('demo-photo-label').textContent,beforePhoto);
+ await deck.trigger('pointerdown',{clientX:100,clientY:100,pointerId:2,button:0,isPrimary:true});
+ await deck.trigger('pointermove',{clientX:119,clientY:190,pointerId:2});
+ await deck.trigger('pointerup',{clientX:119,clientY:190,pointerId:2});
+ assert.equal($('demo-photo-label').textContent,beforePhoto);
+ await deck.trigger('pointerdown',{clientX:100,clientY:100,pointerId:3,button:0,isPrimary:true});
+ await deck.trigger('pointermove',{clientX:20,clientY:104,pointerId:3});
+ await deck.trigger('pointerup',{clientX:20,clientY:104,pointerId:3});
+ await wait(()=>$('demo-photo-label').textContent!==beforePhoto);
+ assert.match($('demo-announcement').textContent,/Queued sample photo for review/);
+ beforePhoto=$('demo-photo-label').textContent;
+ await deck.trigger('keydown',{key:'ArrowRight'});
+ await wait(()=>$('demo-photo-label').textContent!==beforePhoto);
+ assert.match($('demo-announcement').textContent,/Kept sample/);
+
  await chapters[1].trigger('click');assert.equal($('cinema-title').textContent,'Choose what stays.');
  $('email').value='fixture-customer@example.test';$('name').value='Fixture';$('device').value='Android';$('consent').checked=true;
  navigator.onLine=false;await $('signup-form').trigger('submit');assert.match($('form-status').textContent,/offline/);navigator.onLine=true;

@@ -1,37 +1,42 @@
 npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 
 > swipe-wipe-waitlist@1.0.0 test
-> node --test tests/*.test.mjs
+> node --test --test-concurrency=1 tests/*.test.mjs
 
-✔ Admin UI: session, stats, members, settings, campaign, delete and logout through live API (1052.331982ms)
-✔ double opt-in required before being counted; confirmation link single-use (412.069559ms)
-✔ referral valid only after referred signup confirmation (124.63479ms)
-✔ expired referral accepts member but gives no credit (92.728661ms)
-✔ expired token denied without changing state (12.042258ms)
-✔ CSV neutralizes spreadsheet formula; dev outbox status explicit (30.521139ms)
-✔ startup rejects missing/placeholder secrets and unsupported DB path (624.462017ms)
-✔ landing, admin, all local asset paths and canonical social PNG served from actual HTTP (40.396083ms)
-✔ Resend adapter submits correct payload using injected fake transport, never external network (3.988408ms)
-✔ Outbox dispatch honors consent/unsubscribe, accepts only acknowledged messages, isolates ambiguous failures and avoids resend (5.852378ms)
-✔ Customer UI: signup, private referral, theme, demo, access, logout, duplicate and offline through live API (782.846127ms)
-✔ public config and SEO routes expose no secrets (581.489813ms)
-✔ invalid/empty email, unchecked consent, honeypot, and cross origin rejected (100.90829ms)
-✔ valid signup and secure private dashboard; no anonymous access (28.410055ms)
-✔ duplicate and self-referral cannot create rows or leak profile (34.064397ms)
-✔ valid referral signup credits parent once (68.988133ms)
-✔ admin denies unauthenticated, wrong credentials, and unauthenticated CSV (20.599881ms)
-✔ admin login, stats, filters, detail, secure CSRF and CSV (62.010922ms)
-✔ rate limit signup and no storage for invalid attempts (65.930583ms)
-✔ secure access token via development outbox one-time link (21.07459ms)
-✔ admin config update persists and disables analytics (41.250295ms)
-✔ campaign queued not sent; duplicate campaign prevented; delete member and tokens (73.331202ms)
-✔ unsubscribe confirmation and suppression (19.893847ms)
-✔ logout and session revoked (16.580168ms)
-ℹ tests 24
+✔ Admin UI: session, stats, members, settings, campaign, delete and logout through live API (1559.389881ms)
+✔ double opt-in required before being counted; confirmation link single-use (355.443555ms)
+✔ referral valid only after referred signup confirmation (89.916002ms)
+✔ expired referral accepts member but gives no credit (22.609685ms)
+✔ expired token denied without changing state (7.735824ms)
+✔ CSV neutralizes spreadsheet formula; dev outbox status explicit (43.583873ms)
+✔ startup rejects missing/placeholder secrets and unsupported DB path (456.319639ms)
+✔ landing, admin, all local asset paths and canonical social PNG served from actual HTTP (60.198246ms)
+✔ Resend adapter submits correct payload using injected fake transport, never external network (12.392321ms)
+✔ Outbox dispatch honors consent/unsubscribe, accepts only acknowledged messages, isolates ambiguous failures and avoids resend (5.819306ms)
+✔ Customer UI: signup, private referral, theme, demo, access, logout, duplicate and offline through live API (476.607072ms)
+✔ Static preview serves customer assets, draft legal links and relative file:// paths under GitHub Pages project prefix (127.415781ms)
+✔ Preview executes actual customer interactions without configuration/session/analytics/signup requests (123.260121ms)
+✔ public config and SEO routes expose no secrets (264.689686ms)
+✔ invalid/empty email, unchecked consent, honeypot, and cross origin rejected (116.180231ms)
+✔ valid signup and secure private dashboard; no anonymous access (45.707587ms)
+✔ duplicate and self-referral cannot create rows or leak profile (45.518804ms)
+✔ valid referral signup credits parent once (277.094851ms)
+✔ admin denies unauthenticated, wrong credentials, and unauthenticated CSV (34.670442ms)
+✔ admin login, stats, filters, detail, secure CSRF and CSV (541.272871ms)
+✔ rate limit signup and no storage for invalid attempts (44.573828ms)
+✔ secure access token via development outbox one-time link (19.356015ms)
+✔ admin config update persists and disables analytics (21.400454ms)
+✔ campaign queued not sent; duplicate campaign prevented; delete member and tokens (86.90145ms)
+✔ unsubscribe confirmation and suppression (30.7747ms)
+✔ logout and session revoked (10.924817ms)
+ℹ tests 26
 ℹ suites 0
-ℹ pass 24
+ℹ pass 26
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2054.008273
+ℹ duration_ms 7176.846495
+
+Measured wall time: 8.228s
+Max reaped-child RSS (Linux, not process tree): 72076 KiB
