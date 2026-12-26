@@ -51,7 +51,7 @@ function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   themeButton.setAttribute("aria-pressed",String(theme === "dark"));
   themeButton.setAttribute("aria-label",theme === "dark"?"Switch to light mode":"Switch to dark mode");
-  document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#101310" : "#f4f4ef";
+  document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#242523" : "#f8f6ef";
 }
 let initialTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 try { initialTheme = localStorage.getItem("swipe-theme") || initialTheme; } catch {}
