@@ -1,0 +1,6 @@
+.env
+data/
+dist/
+release/
+*.sqlite*
+node_modules/
