@@ -37,6 +37,8 @@ html=expectReplace(html,/<html\b([^>]*)>/i,(_,attrs)=>'<html'+attrs+' data-previ
 html=html.replace(/\b(href|src|content|poster)="(\/(?!\/)[^"]*)"/g,(_,attribute,path)=>attribute+'="'+relativePath(path)+'"');
 html=html.replace(/<meta name="description" content="[^"]*">/i,'<meta name="description" content="Swipe Wipe product concept: explore photo-cleanup interactions. Static preview; signup is not available.">');
 html=html.replace(/<meta property="og:description" content="[^"]*">/i,'<meta property="og:description" content="Explore a planned privacy-first camera roll cleanup concept. Static, non-transactional preview.">');
+html=html.replace(/<link rel="canonical" href="[^"]*">/i,'<link rel="canonical" href="https://swathigampa354-ship-it.github.io/swipe-wipe-waitlist/">');
+html=html.replace(/<meta property="og:image" content="[^"]*">/i,'<meta property="og:image" content="https://swathigampa354-ship-it.github.io/swipe-wipe-waitlist/assets/social.png">');
 html=html.replace(/<title>[^<]*<\/title>/i,'<title>Swipe Wipe — Interactive product preview</title>');
 html=html.replace(/<meta name="robots"[^>]*>/ig,'');
 html=html.replace(/<\/head>/i,'<meta name="robots" content="noindex,nofollow">\n<link rel="stylesheet" href="./preview.css">\n</head>');
@@ -92,8 +94,8 @@ js=js.replace(/(if\(a\.hash==="#join"\))[^;]+;/,'/* Preview: informational jump 
 
 const previewCss=`
 /* Generated preview-only disclosure; no live form. */
-.preview-disclosure{position:relative;z-index:999;background:#10141f;color:#ecf5a0;text-align:center;padding:9px 16px;font:700 11px/1.45 system-ui,sans-serif;letter-spacing:.09em;border-bottom:1px solid #ffffff20}
-.preview-disclosure span{color:#fff;letter-spacing:0;margin-left:12px;font-weight:500}
+.preview-disclosure{position:relative;z-index:999;background:#e9e6dc;color:#554a40;text-align:center;padding:9px 16px;font:700 11px/1.45 system-ui,sans-serif;letter-spacing:.09em;border-bottom:1px solid #d9d2c4}
+.preview-disclosure span{color:#554a40;letter-spacing:0;margin-left:12px;font-weight:500}
 html[data-preview=true] [data-preview-disabled=true] :is(input,select,button),html[data-preview=true] #access-toggle{opacity:.57;cursor:not-allowed}
 html[data-preview=true] #form-status{color:inherit!important;display:block!important;font-weight:600;line-height:1.55}
 html[data-preview=true] #access-form,html[data-preview=true] #member-dashboard,html[data-preview=true] #referral-note{display:none!important}

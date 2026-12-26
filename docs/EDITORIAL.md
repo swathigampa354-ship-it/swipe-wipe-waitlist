@@ -1,0 +1,2 @@
+# Editorial design edition
+Warm paper, original terracotta brand mark, Lora heading typography, DM Sans interface, Caveat handwritten annotations. Original animated vector gesture paths, iOS-inspired rounded camera-roll interface, original sample photography, and clear concept-only messaging. All typography is bundled under OFL with attribution files. Reduced-motion resets decorative animations. No new external calls, paid services, or dependencies. Backend behavior is unchanged; added font MIME type. 
