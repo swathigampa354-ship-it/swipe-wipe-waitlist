@@ -1,0 +1,11 @@
+
+/* Generated preview-only disclosure; no live form. */
+.preview-disclosure{position:relative;z-index:999;background:#10141f;color:#ecf5a0;text-align:center;padding:9px 16px;font:700 11px/1.45 system-ui,sans-serif;letter-spacing:.09em;border-bottom:1px solid #ffffff20}
+.preview-disclosure span{color:#fff;letter-spacing:0;margin-left:12px;font-weight:500}
+html[data-preview=true] [data-preview-disabled=true] :is(input,select,button),html[data-preview=true] #access-toggle{opacity:.57;cursor:not-allowed}
+html[data-preview=true] #form-status{color:inherit!important;display:block!important;font-weight:600;line-height:1.55}
+html[data-preview=true] #access-form,html[data-preview=true] #member-dashboard,html[data-preview=true] #referral-note{display:none!important}
+html[data-preview=true] .preview-legal{min-height:100vh;max-width:760px;margin:0 auto;padding:clamp(20px,6vw,80px);font-family:system-ui,sans-serif}
+html[data-preview=true] .preview-legal h1{font:700 clamp(32px,7vw,62px)/1.1 system-ui,sans-serif;letter-spacing:-.04em;margin-block:1.2em .5em}
+html[data-preview=true] .preview-legal p{margin-block:1em;line-height:1.7}
+@media(max-width:420px){.preview-disclosure span{display:block;margin-left:0}}
